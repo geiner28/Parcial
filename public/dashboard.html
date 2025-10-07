@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phones API - Panel de Administración</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .nav-tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .nav-tab:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-secondary {
+            background: #edf2f7;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .filters {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #48bb78;
+        }
+
+        .notification.error {
+            background: #e53e3e;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-mobile-alt"></i> Phones API</h1>
+            <p>Panel de Administración - Gestiona tu catálogo de teléfonos</p>
+        </div>
+
+        <div class="main-content">
+            <nav class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('list')">
+                    <i class="fas fa-list"></i> Lista de Teléfonos
+                </button>
+                <button class="nav-tab" onclick="showTab('create')">
+                    <i class="fas fa-plus"></i> Crear Teléfono
+                </button>
+                <button class="nav-tab" onclick="showTab('search')">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+                <button class="nav-tab" onclick="showTab('stats')">
+                    <i class="fas fa-chart-bar"></i> Estadísticas
+                </button>
+            </nav>
+
+            <!-- Tab: Lista de Teléfonos -->
+            <div id="list-tab" class="tab-content active">
+                <h2>Lista de Teléfonos</h2>
+                
+                <div class="filters">
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Límite de registros</label>
+                            <select class="form-input" id="limitSelect">
+                                <option value="10">10 registros</option>
+                                <option value="20">20 registros</option>
+                                <option value="50">50 registros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tipo de teléfono</label>
+                            <select class="form-input" id="smartphoneFilter">
+                                <option value="">Todos</option>
+                                <option value="true">Solo Smartphones</option>
+                                <option value="false">Solo Teléfonos básicos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadPhones()">
+                        <i class="fas fa-sync"></i> Actualizar Lista
+                    </button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Cargando teléfonos...</p>
+                </div>
+
+                <div id="phones-container">
+                    <!-- Aquí se cargarán los teléfonos -->
+                </div>
+            </div>
+
+            <!-- Tab: Crear Teléfono -->
+            <div id="create-tab" class="tab-content">
+                <h2>Crear Nuevo Teléfono</h2>
+                
+                <form id="createForm">
+                    <div class="form-group">
+                        <label class="form-label">Marca *</label>
+                        <input type="text" class="form-input" id="createBrand" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Modelo *</label>
+                        <input type="text" class="form-input" id="createModel" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Precio *</label>
+                        <input type="number" step="0.01" class="form-input" id="createPrice" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Tamaño de Pantalla (pulgadas)</label>
+                        <input type="number" class="form-input" id="createDisplaySize" min="1" max="20">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">¿Es Smartphone? *</label>
+                        <select class="form-input" id="createIsSmartphone" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="true">Sí, es smartphone</option>
+                            <option value="false">No, es teléfono básico</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Crear Teléfono
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetCreateForm()">
+                        <i class="fas fa-undo"></i> Limpiar
+                    </button>
+                </form>
+            </div>
+
+            <!-- Tab: Buscar -->
+            <div id="search-tab" class="tab-content">
+                <h2>Buscar y Filtrar Teléfonos</h2>
+                
+                <div class="filters">
+                    <h4>Búsqueda por Marca</h4>
+                    <div class="form-group">
+                        <label class="form-label">Marca</label>
+                        <input type="text" class="form-input" id="searchBrand" placeholder="Ej: Samsung, Apple, Xiaomi">
+                    </div>
+                    <button class="btn btn-primary" onclick="searchByBrand()">
+                        <i class="fas fa-search"></i> Buscar por Marca
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <h4>Búsqueda por Rango de Precios</h4>
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label class="form-label">Precio Mínimo</label>
+                            <input type="number" step="0.01" class="form-input" id="minPrice" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Precio Máximo</label>
+                            <input type="number" step="0.01" class="form-input" id="maxPrice" placeholder="1000.00">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="searchByPriceRange()">
+                        <i class="fas fa-dollar-sign"></i> Buscar por Precio
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <h4>Filtros Especiales</h4>
+                    <button class="btn btn-primary" onclick="loadSmartphones()">
+                        <i class="fas fa-mobile-alt"></i> Solo Smartphones
+                    </button>
+                    <button class="btn btn-primary" onclick="loadPaginated()">
+                        <i class="fas fa-list"></i> Ver con Paginación
+                    </button>
+                </div>
+
+                <div id="search-results">
+                    <!-- Aquí se mostrarán los resultados de búsqueda -->
+                </div>
+            </div>
+
+            <!-- Tab: Estadísticas -->
+            <div id="stats-tab" class="tab-content">
+                <h2>Estadísticas del Catálogo</h2>
+                
+                <div class="stats-grid" id="stats-grid">
+                    <!-- Aquí se cargarán las estadísticas -->
+                </div>
+                
+                <button class="btn btn-primary" onclick="loadStats()">
+                    <i class="fas fa-sync"></i> Actualizar Estadísticas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Teléfono -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3>Editar Teléfono</h3>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label class="form-label">Marca</label>
+                    <input type="text" class="form-input" id="editBrand" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Modelo</label>
+                    <input type="text" class="form-input" id="editModel" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Precio</label>
+                    <input type="number" step="0.01" class="form-input" id="editPrice" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tamaño de Pantalla</label>
+                    <input type="number" class="form-input" id="editDisplaySize" min="1" max="20">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">¿Es Smartphone?</label>
+                    <select class="form-input" id="editIsSmartphone" required>
+                        <option value="true">Sí</option>
+                        <option value="false">No</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar Cambios
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notificación -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        let phonesData = [];
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPhones();
+            loadStats();
+            
+            // Event listeners para formularios
+            document.getElementById('createForm').addEventListener('submit', createPhone);
+            document.getElementById('editForm').addEventListener('submit', updatePhone);
+        });
+
+        // Mostrar tab
+        function showTab(tabName) {
+            // Ocultar todos los tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+            
+            // Mostrar el tab seleccionado
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Cargar lista de teléfonos
+        async function loadPhones() {
+            showLoading(true);
+            try {
+                const limit = document.getElementById('limitSelect').value;
+                const smartphoneOnly = document.getElementById('smartphoneFilter').value;
+                
+                let url = `${API_BASE}/phones?limit=${limit}`;
+                if (smartphoneOnly) {
+                    url += `&smartphones_only=${smartphoneOnly}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    phonesData = data.data;
+                    displayPhones(data.data);
+                } else {
+                    showNotification('Error al cargar teléfonos: ' + data.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error loading phones:', error);
+                showNotification('Error de conexión al cargar teléfonos', 'error');
+            }
+            showLoading(false);
+        }
+
+        // Mostrar teléfonos en tabla
+        function displayPhones(phones) {
+            const container = document.getElementById('phones-container');
+            
+            if (phones.length === 0) {
+                container.innerHTML = '<p>No hay teléfonos para mostrar.</p>';
+                return;
+            }
+
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Precio</th>
+                            <th>Pantalla</th>
+                            <th>Smartphone</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            phones.forEach(phone => {
+                const displaySize = phone.phone_display_size ? phone.phone_display_size + '"' : 'N/A';
+                const smartphoneText = phone.phone_is_smartphone ? 'Sí' : 'No';
+                
+                html += `
+                    <tr>
+                        <td>${phone.id}</td>
+                        <td>${escapeHtml(phone.phone_brand)}</td>
+                        <td>${escapeHtml(phone.phone_model)}</td>
+                        <td>$${phone.phone_price}</td>
+                        <td>${displaySize}</td>
+                        <td>${smartphoneText}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="openEditModal(${phone.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger" onclick="deletePhone(${phone.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Crear nuevo teléfono
+        async function createPhone(event) {
+            event.preventDefault();
+            
+            const data = {
+                phone_brand: document.getElementById('createBrand').value,
+                phone_model: document.getElementById('createModel').value,
+                phone_price: parseFloat(document.getElementById('createPrice').value),
+                phone_display_size: parseInt(document.getElementById('createDisplaySize').value) || null,
+                phone_is_smartphone: document.getElementById('createIsSmartphone').value === 'true'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/phones`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Teléfono creado exitosamente', 'success');
+                    resetCreateForm();
+                    loadPhones();
+                    loadStats();
+                } else {
+                    showNotification(result.message || 'Error al crear teléfono', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating phone:', error);
+                showNotification('Error de conexión al crear teléfono', 'error');
+            }
+        }
+
+        // Abrir modal de edición
+        async function openEditModal(id) {
+            try {
+                const response = await fetch(`${API_BASE}/phones/${id}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const phone = result.data;
+                    document.getElementById('editId').value = phone.id;
+                    document.getElementById('editBrand').value = phone.phone_brand;
+                    document.getElementById('editModel').value = phone.phone_model;
+                    document.getElementById('editPrice').value = phone.phone_price;
+                    document.getElementById('editDisplaySize').value = phone.phone_display_size || '';
+                    document.getElementById('editIsSmartphone').value = phone.phone_is_smartphone.toString();
+                    
+                    document.getElementById('editModal').style.display = 'flex';
+                } else {
+                    showNotification('Error al cargar datos del teléfono', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading phone for edit:', error);
+                showNotification('Error de conexión al cargar teléfono', 'error');
+            }
+        }
+
+        // Cerrar modal de edición
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Actualizar teléfono
+        async function updatePhone(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('editId').value;
+            const data = {
+                phone_brand: document.getElementById('editBrand').value,
+                phone_model: document.getElementById('editModel').value,
+                phone_price: parseFloat(document.getElementById('editPrice').value),
+                phone_display_size: parseInt(document.getElementById('editDisplaySize').value) || null,
+                phone_is_smartphone: document.getElementById('editIsSmartphone').value === 'true'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/phones/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Teléfono actualizado exitosamente', 'success');
+                    closeEditModal();
+                    loadPhones();
+                    loadStats();
+                } else {
+                    showNotification(result.message || 'Error al actualizar teléfono', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating phone:', error);
+                showNotification('Error de conexión al actualizar teléfono', 'error');
+            }
+        }
+
+        // Eliminar teléfono
+        async function deletePhone(id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar este teléfono?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/phones/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Teléfono eliminado exitosamente', 'success');
+                    loadPhones();
+                    loadStats();
+                } else {
+                    showNotification(result.message || 'Error al eliminar teléfono', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting phone:', error);
+                showNotification('Error de conexión al eliminar teléfono', 'error');
+            }
+        }
+
+        // Buscar por marca
+        async function searchByBrand() {
+            const brand = document.getElementById('searchBrand').value.trim();
+            if (!brand) {
+                showNotification('Por favor ingresa una marca', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/phones/brand/${encodeURIComponent(brand)}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySearchResults(data.data, `Resultados para marca: ${brand}`);
+                } else {
+                    showNotification('Error en la búsqueda', 'error');
+                }
+            } catch (error) {
+                console.error('Error searching by brand:', error);
+                showNotification('Error de conexión en la búsqueda', 'error');
+            }
+        }
+
+        // Buscar por rango de precios
+        async function searchByPriceRange() {
+            const min = document.getElementById('minPrice').value;
+            const max = document.getElementById('maxPrice').value;
+            
+            if (!min) {
+                showNotification('Por favor ingresa el precio mínimo', 'error');
+                return;
+            }
+
+            let url = `${API_BASE}/phones/price-range/${min}`;
+            if (max) {
+                url += `/${max}`;
+            }
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySearchResults(data.data, `Resultados para rango de precios: $${min} - $${max || '∞'}`);
+                } else {
+                    showNotification('Error en la búsqueda', 'error');
+                }
+            } catch (error) {
+                console.error('Error searching by price range:', error);
+                showNotification('Error de conexión en la búsqueda', 'error');
+            }
+        }
+
+        // Cargar solo smartphones
+        async function loadSmartphones() {
+            try {
+                const response = await fetch(`${API_BASE}/phones/smartphones`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displaySearchResults(data.data, 'Solo Smartphones');
+                } else {
+                    showNotification('Error al cargar smartphones', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading smartphones:', error);
+                showNotification('Error de conexión al cargar smartphones', 'error');
+            }
+        }
+
+        // Cargar con paginación
+        async function loadPaginated() {
+            try {
+                const response = await fetch(`${API_BASE}/phones-paginated?per_page=5`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayPaginatedResults(data.data);
+                } else {
+                    showNotification('Error al cargar datos paginados', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading paginated data:', error);
+                showNotification('Error de conexión al cargar datos paginados', 'error');
+            }
+        }
+
+        // Mostrar resultados de búsqueda
+        function displaySearchResults(phones, title) {
+            const container = document.getElementById('search-results');
+            
+            let html = `<h3>${title}</h3>`;
+            
+            if (phones.length === 0) {
+                html += '<p>No se encontraron resultados.</p>';
+            } else {
+                html += `
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Precio</th>
+                                <th>Pantalla</th>
+                                <th>Smartphone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                phones.forEach(phone => {
+                    html += `
+                        <tr>
+                            <td>${phone.id}</td>
+                            <td>${escapeHtml(phone.phone_brand)}</td>
+                            <td>${escapeHtml(phone.phone_model)}</td>
+                            <td>$${phone.phone_price}</td>
+                            <td>${phone.phone_display_size || 'N/A'}"</td>
+                            <td>${phone.phone_is_smartphone ? 'Sí' : 'No'}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Mostrar resultados paginados
+        function displayPaginatedResults(paginatedData) {
+            const container = document.getElementById('search-results');
+            
+            let html = `
+                <h3>Datos Paginados</h3>
+                <p>Página ${paginatedData.current_page} de ${paginatedData.last_page} | 
+                Total: ${paginatedData.total} registros</p>
+            `;
+            
+            if (paginatedData.data.length === 0) {
+                html += '<p>No hay datos para mostrar.</p>';
+            } else {
+                html += `
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Marca</th>
+                                <th>Modelo</th>
+                                <th>Precio</th>
+                                <th>Smartphone</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                paginatedData.data.forEach(phone => {
+                    html += `
+                        <tr>
+                            <td>${phone.id}</td>
+                            <td>${escapeHtml(phone.phone_brand)}</td>
+                            <td>${escapeHtml(phone.phone_model)}</td>
+                            <td>$${phone.phone_price}</td>
+                            <td>${phone.phone_is_smartphone ? 'Sí' : 'No'}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+            }
+            
+            container.innerHTML = html;
+        }
+
+        // Cargar estadísticas
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/phones?limit=50`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const phones = data.data;
+                    const stats = calculateStats(phones);
+                    displayStats(stats);
+                } else {
+                    showNotification('Error al cargar estadísticas', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showNotification('Error de conexión al cargar estadísticas', 'error');
+            }
+        }
+
+        // Calcular estadísticas
+        function calculateStats(phones) {
+            if (phones.length === 0) {
+                return {
+                    total: 0,
+                    smartphones: 0,
+                    basicPhones: 0,
+                    avgPrice: 0,
+                    maxPrice: 0,
+                    minPrice: 0,
+                    brandsCount: 0
+                };
+            }
+            
+            const total = phones.length;
+            const smartphones = phones.filter(p => p.phone_is_smartphone).length;
+            const basicPhones = total - smartphones;
+            
+            const prices = phones.map(p => p.phone_price);
+            const avgPrice = prices.reduce((a, b) => a + b, 0) / total;
+            const maxPrice = Math.max(...prices);
+            const minPrice = Math.min(...prices);
+            
+            const brands = [...new Set(phones.map(p => p.phone_brand))];
+            
+            return {
+                total,
+                smartphones,
+                basicPhones,
+                avgPrice: avgPrice.toFixed(2),
+                maxPrice,
+                minPrice,
+                brandsCount: brands.length
+            };
+        }
+
+        // Mostrar estadísticas
+        function displayStats(stats) {
+            const container = document.getElementById('stats-grid');
+            
+            container.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${stats.total}</div>
+                    <div class="stat-label">Total de Teléfonos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.smartphones}</div>
+                    <div class="stat-label">Smartphones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.basicPhones}</div>
+                    <div class="stat-label">Teléfonos Básicos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$${stats.avgPrice}</div>
+                    <div class="stat-label">Precio Promedio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$${stats.maxPrice}</div>
+                    <div class="stat-label">Precio Máximo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$${stats.minPrice}</div>
+                    <div class="stat-label">Precio Mínimo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.brandsCount}</div>
+                    <div class="stat-label">Marcas Diferentes</div>
+                </div>
+            `;
+        }
+
+        // Funciones de utilidad
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function resetCreateForm() {
+            document.getElementById('createForm').reset();
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+
+        // Event listener para cerrar modal al hacer clic fuera de él
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditModal();
+            }
+        });
+    </script>
+</body>
+</html>
